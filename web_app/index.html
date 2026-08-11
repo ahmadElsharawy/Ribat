@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رِبَاط — Ribat Islamic App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1B4D3E;
+      --primary-light: #2C6B57;
+      --primary-dark: #113329;
+      --gold: #C5A059;
+      --gold-light: #E5C88A;
+      --bg-light: #F8F9FA;
+      --surface-light: #FFFFFF;
+      --text-dark: #1E2923;
+      --text-muted: #6C7A72;
+      --bg-dark: #101715;
+      --surface-dark: #18221F;
+      --card-dark: #1E2B27;
+      --text-light: #EDF2F0;
+      --border-dark: #2D3E38;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: #0b0f0e;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    /* Mobile Frame Simulation */
+    .mobile-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 900px;
+      max-height: 92vh;
+      background: var(--bg-light);
+      border-radius: 40px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 0 12px #1f2925;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.dark-mode .mobile-frame {
+      background: var(--bg-dark);
+      color: var(--text-light);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 35px;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      z-index: 100;
+    }
+
+    body.dark-mode .status-bar {
+      color: var(--gold-light);
+    }
+
+    /* Views Container */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      padding: 20px;
+      min-height: 100%;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* --- View 1: Location Permission Gate --- */
+    #gate-view {
+      background: linear-gradient(180deg, var(--bg-light) 0%, rgba(27, 77, 62, 0.1) 100%);
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 24px;
+    }
+
+    body.dark-mode #gate-view {
+      background: linear-gradient(180deg, var(--bg-dark) 0%, var(--primary-dark) 100%);
+    }
+
+    #gate-view.active {
+      display: flex;
+    }
+
+    .gate-icon {
+      width: 110px;
+      height: 110px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(27, 77, 62, 0.4);
+      margin-bottom: 24px;
+    }
+
+    .gate-icon svg {
+      width: 55px;
+      height: 55px;
+      fill: var(--gold);
+    }
+
+    .gate-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    body.dark-mode .gate-title {
+      color: #FFF;
+    }
+
+    .gate-subtitle {
+      font-size: 17px;
+      color: var(--gold);
+      font-style: italic;
+      margin-bottom: 24px;
+    }
+
+    .gate-card {
+      background: var(--surface-light);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      text-align: right;
+      margin-bottom: 30px;
+    }
+
+    body.dark-mode .gate-card {
+      background: var(--card-dark);
+    }
+
+    .gate-card h4 {
+      font-size: 16px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gate-card p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    body.dark-mode .gate-card p {
+      color: #b0c2b8;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(27, 77, 62, 0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    /* --- App Header & Navigation --- */
+    .app-header {
+      padding: 16px 20px;
+      background: var(--primary);
+      color: #FFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .app-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* Cards & Components */
+    .card {
+      background: var(--surface-light);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    body.dark-mode .card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #FFF;
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(27, 77, 62, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .countdown-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 10px 18px;
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    /* Prayer Times List */
+    .prayer-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--surface-light);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    body.dark-mode .prayer-item {
+      background: var(--card-dark);
+    }
+
+    .prayer-item.active-prayer {
+      border: 1.5px solid var(--gold);
+      background: rgba(27, 77, 62, 0.08);
+    }
+
+    body.dark-mode .prayer-item.active-prayer {
+      background: rgba(27, 77, 62, 0.4);
+    }
+
+    .prayer-name {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prayer-time {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .badge-next {
+      background: var(--gold);
+      color: #000;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    /* Interactive Tasbeeh Circular Counter */
+    .tasbeeh-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .counter-btn {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: 4px solid var(--gold);
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 15px 35px rgba(27, 77, 62, 0.4);
+      cursor: pointer;
+      transition: transform 0.1s;
+      margin: 20px 0;
+    }
+
+    .counter-btn:active {
+      transform: scale(0.94);
+    }
+
+    .counter-num {
+      font-size: 58px;
+      font-weight: 800;
+      color: #FFF;
+      line-height: 1;
+    }
+
+    .counter-label {
+      font-size: 13px;
+      color: var(--gold-light);
+      margin-top: 6px;
+    }
+
+    .chip-container {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      width: 100%;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(197, 160, 89, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    body.dark-mode .chip {
+      color: var(--gold-light);
+    }
+
+    .chip.active-chip {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      height: 65px;
+      background: var(--surface-light);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    body.dark-mode .bottom-nav {
+      background: var(--surface-dark);
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    body.dark-mode .nav-item.active {
+      color: var(--gold);
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simulation Container -->
+  <div class="mobile-frame">
+    
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>09:41</span>
+      <span>رِبَاط (Ribat)</span>
+      <span>🔋 98%</span>
+    </div>
+
+    <!-- App Header -->
+    <div class="app-header" id="main-header" style="display: none;">
+      <h1>تطبيق رِبَاط</h1>
+      <span style="font-size: 13px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 10px;">الموقع: مكة المكرمة</span>
+    </div>
+
+    <!-- Views Container -->
+    <div class="view-container">
+
+      <!-- View 1: Mandatory Location Permission Gate -->
+      <div class="view active" id="gate-view">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </div>
+        <div class="gate-title">مرحباً بك في رِبَاط</div>
+        <div class="gate-subtitle">«فَذَلِكُمُ الرِّبَاطُ»</div>
+
+        <div class="gate-card">
+          <h4>🔒 صلاحية الوصول للموقع مطلوبة</h4>
+          <p>يعتمد تطبيق رِبَاط على موقعك الجغرافي لحساب مواقيت الصلاة الخمس بدقة فلكية وتحديد اتجاه القبلة 100% بدون اتصال بالإنترنت.<br><br><b>لا يمكن التقدّم وتصفح التطبيق دون منح الصلاحية.</b></p>
+        </div>
+
+        <button class="btn-primary" onclick="grantPermission()">السماح بالوصول للموقع 📍</button>
+        <button class="btn-secondary" onclick="alert('يرجى فتح إعدادات الجهاز لمنح صلاحية الموقع')">فتح إعدادات الجهاز ⚙️</button>
+      </div>
+
+      <!-- View 2: Prayer Times & Qibla Dashboard -->
+      <div class="view" id="prayers-view">
+        <div class="hero-card">
+          <div style="font-size: 14px; color: var(--gold-light);">الصلاة القادمة</div>
+          <div class="hero-title">صلاة الظهر</div>
+          <div style="font-size: 14px; opacity: 0.9;">ساعة استجابة وراحة للروح</div>
+          <div class="countdown-box" id="countdown-timer">01:24:45</div>
+        </div>
+
+        <h3 style="font-size: 17px; margin-bottom: 12px; color: var(--primary);">صلوات اليوم (الأربعاء 12 أغسطس)</h3>
+
+        <div class="prayer-item">
+          <span class="prayer-name">🌅 الفجر</span>
+          <span class="prayer-time">04:22 ص</span>
+        </div>
+        <div class="prayer-item">
+          <span class="prayer-name">☀️ الشروق</span>
+          <span class="prayer-time">05:48 ص</span>
+        </div>
+        <div class="prayer-item active-prayer">
+          <span class="prayer-name">☀️ الظهر <span class="badge-next">التالية</span></span>
+          <span class="prayer-time">12:15 م</span>
+        </div>
+        <div class="prayer-item">
+          <span class="prayer-name">🌤️ العصر</span>
+          <span class="prayer-time">03:40 م</span>
+        </div>
+        <div class="prayer-item">
+          <span class="prayer-name">🌅 المغرب</span>
+          <span class="prayer-time">06:42 م</span>
+        </div>
+        <div class="prayer-item">
+          <span class="prayer-name">🌙 العشاء</span>
+          <span class="prayer-time">08:12 م</span>
+        </div>
+
+        <div class="card" style="text-align: center; margin-top: 16px;">
+          <h4 style="color: var(--gold);">🧭 اتجاه القبلة من موقعك</h4>
+          <div style="font-size: 28px; font-weight: 800; color: var(--primary); margin: 8px 0;">255.2°</div>
+          <div style="font-size: 13px; color: var(--text-muted);">الشمال الجغرافي — مكة المكرمة</div>
+        </div>
+      </div>
+
+      <!-- View 3: Azkar & Interactive Tasbeeh Counter -->
+      <div class="view" id="tasbeeh-view">
+        <h3 style="font-size: 18px; text-align: center; color: var(--gold); margin-bottom: 12px;">المسبحة الرقمية الذكية</h3>
+
+        <div class="chip-container">
+          <div class="chip active-chip" onclick="selectZikr(this, 'سُبْحَانَ اللَّهِ')">سُبْحَانَ اللَّهِ</div>
+          <div class="chip" onclick="selectZikr(this, 'الْحَمْدُ لِلَّهِ')">الْحَمْدُ لِلَّهِ</div>
+          <div class="chip" onclick="selectZikr(this, 'اللَّهُ أَكْبَرُ')">اللَّهُ أَكْبَرُ</div>
+          <div class="chip" onclick="selectZikr(this, 'لاَ إِلَهَ إِلاَّ اللَّهُ')">لاَ إِلَهَ إِلاَّ اللَّهُ</div>
+          <div class="chip" onclick="selectZikr(this, 'أَسْتَغْفِرُ اللَّهَ')">أَسْتَغْفِرُ اللَّهَ</div>
+        </div>
+
+        <div style="text-align: center; font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 16px;" id="active-zikr-text">
+          سُبْحَانَ اللَّهِ
+        </div>
+
+        <div class="tasbeeh-container">
+          <div class="counter-btn" onclick="incrementTasbeeh()">
+            <div class="counter-num" id="tasbeeh-count">0</div>
+            <div class="counter-label">انقر للتسبيح</div>
+          </div>
+
+          <button class="btn-secondary" style="width: auto; padding: 8px 24px;" onclick="resetTasbeeh()">تصفير العداد 🔄</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav" id="main-nav" style="display: none;">
+      <div class="nav-item active" onclick="switchNav(this, 'prayers-view')">
+        <svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+        <span>المواقيت</span>
+      </div>
+      <div class="nav-item" onclick="switchNav(this, 'tasbeeh-view')">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+        <span>الأذكار</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentCount = 0;
+
+    function grantPermission() {
+      document.getElementById('gate-view').classList.remove('active');
+      document.getElementById('prayers-view').classList.add('active');
+      document.getElementById('main-header').style.display = 'flex';
+      document.getElementById('main-nav').style.display = 'flex';
+    }
+
+    function switchNav(el, viewId) {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+
+      document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function selectZikr(el, text) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active-chip'));
+      el.classList.add('active-chip');
+      document.getElementById('active-zikr-text').innerText = text;
+    }
+
+    function incrementTasbeeh() {
+      currentCount++;
+      document.getElementById('tasbeeh-count').innerText = currentCount;
+      if (navigator.vibrate) {
+        navigator.vibrate(40);
+      }
+    }
+
+    function resetTasbeeh() {
+      currentCount = 0;
+      document.getElementById('tasbeeh-count').innerText = 0;
+    }
+
+    // Countdown Timer logic
+    let seconds = 5085;
+    setInterval(() => {
+      if (seconds > 0) {
+        seconds--;
+        let hrs = Math.floor(seconds / 3600).toString().padLeft ? Math.floor(seconds / 3600).toString().padStart(2, '0') : Math.floor(seconds / 3600);
+        let mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+        let secs = (seconds % 60).toString().padStart(2, '0');
+        document.getElementById('countdown-timer').innerText = `${hrs}:${mins}:${secs}`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
